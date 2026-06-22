@@ -1,0 +1,2 @@
+# Contract testing only. Keep this separate from ERD tooling so CI does not need Graphviz headers.
+schemathesis>=4.0,<5.0

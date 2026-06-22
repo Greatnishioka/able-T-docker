@@ -1,0 +1,13 @@
+.git
+.DS_Store
+.env
+.env.*
+vendor
+node_modules
+storage/api-docs
+storage/logs
+.venv
+.tmp
+.hypothesis
+.phpunit.cache
+.deptrac.cache

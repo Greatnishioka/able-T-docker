@@ -1,0 +1,128 @@
+deptrac:
+  paths:
+    - ./app
+  exclude_files:
+    - '#.*Test\.php$#'
+  layers:
+    - name: AuthDomain
+      collectors:
+        - type: directory
+          value: app/Domain/Auth/.*
+    - name: Domain
+      collectors:
+        - type: directory
+          value: app/Domain/Common/.*
+        - type: directory
+          value: app/Domain/CustomTables/.*
+        - type: directory
+          value: app/Domain/Dashboards/.*
+    - name: Application
+      collectors:
+        - type: directory
+          value: app/Application/.*
+    - name: Infrastructure
+      collectors:
+        - type: directory
+          value: app/Infrastructure/.*
+    - name: HttpAction
+      collectors:
+        - type: directory
+          value: app/Http/Actions/.*
+    - name: HttpRequest
+      collectors:
+        - type: directory
+          value: app/Http/Requests/.*
+    - name: HttpResponder
+      collectors:
+        - type: directory
+          value: app/Http/Responders/.*
+    - name: HttpResource
+      collectors:
+        - type: directory
+          value: app/Http/Resources/.*
+    - name: HttpEnum
+      collectors:
+        - type: directory
+          value: app/Http/Enums/.*
+    - name: Providers
+      collectors:
+        - type: directory
+          value: app/Providers/.*
+    - name: DbAccess
+      collectors:
+        - type: classLike
+          value: App\\Models\\.*
+        - type: classLike
+          value: Illuminate\\Database\\.*
+        - type: classLike
+          value: Illuminate\\Support\\Facades\\DB
+    - name: Framework
+      collectors:
+        - type: classLike
+          value: Illuminate\\.*
+        - type: classLike
+          value: Carbon\\.*
+        - type: classLike
+          value: Symfony\\Component\\HttpFoundation\\.*
+        - type: classLike
+          value: Symfony\\Component\\HttpKernel\\.*
+        - type: classLike
+          value: BeyondCode\\QueryDetector\\.*
+
+  ruleset:
+    AuthDomain:
+      - AuthDomain
+      - Domain
+    Domain:
+      - Domain
+    Application:
+      - Application
+      - Domain
+      - AuthDomain
+    Infrastructure:
+      - Infrastructure
+      - Application
+      - Domain
+      - AuthDomain
+      - DbAccess
+      - Framework
+    HttpAction:
+      - HttpAction
+      - HttpRequest
+      - HttpResponder
+      - HttpEnum
+      - Application
+      - Domain
+      - AuthDomain
+      - Framework
+    HttpRequest:
+      - HttpRequest
+      - Application
+      - Domain
+      - AuthDomain
+      - Framework
+    HttpResponder:
+      - HttpResponder
+      - HttpResource
+      - HttpEnum
+      - Domain
+      - AuthDomain
+      - Framework
+    HttpResource:
+      - HttpResource
+      - HttpEnum
+      - Domain
+      - AuthDomain
+    HttpEnum:
+      - HttpEnum
+    Providers:
+      - Providers
+      - Application
+      - Domain
+      - AuthDomain
+      - Infrastructure
+      - DbAccess
+      - Framework
+    DbAccess:
+      - DbAccess
+      - Framework

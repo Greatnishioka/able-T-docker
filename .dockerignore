@@ -1,0 +1,9 @@
+.git
+.DS_Store
+.env
+.env.*
+apps/api/vendor
+apps/api/node_modules
+apps/api/storage
+apps/web/node_modules
+apps/web/.next

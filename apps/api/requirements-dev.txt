@@ -1,0 +1,4 @@
+# よりfazzingなテストを行うためのライブラリ
+schemathesis>=4.0,<5.0
+# DBのER図を生成するためのライブラリ
+eralchemy2>=1.4,<2.0

@@ -1,0 +1,60 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+    - vendor/nesbot/carbon/extension.neon
+
+parameters:
+    level: 6
+
+services:
+    -
+        class: App\PHPStan\Rules\NoResponseHelperInActionRule
+        tags:
+            - phpstan.rules.rule
+    -
+        class: App\PHPStan\Rules\NoResponseInstantiationInActionRule
+        tags:
+            - phpstan.rules.rule
+    -
+        class: App\PHPStan\Rules\InvokableActionOnlyRule
+        tags:
+            - phpstan.rules.rule
+    -
+        class: App\PHPStan\Rules\NoDatabaseAccessOutsideInfrastructureRule
+        tags:
+            - phpstan.rules.rule
+    -
+        class: App\PHPStan\Rules\NoDbFacadeInMigrationRule
+        tags:
+            - phpstan.rules.rule
+    -
+        class: App\PHPStan\Rules\SingleSchemaCreatePerMigrationRule
+        tags:
+            - phpstan.rules.rule
+    -
+        class: App\PHPStan\Rules\RouteActionMustUseFormRequestRule
+        tags:
+            - phpstan.rules.rule
+    -
+        class: App\PHPStan\Rules\DomainValueObjectMustBeReadonlyRule
+        tags:
+            - phpstan.rules.rule
+    -
+        class: App\PHPStan\Rules\DomainEntityMustImplementEntityInterfaceRule
+        tags:
+            - phpstan.rules.rule
+    -
+        class: App\PHPStan\Rules\ResponderMustExtendBaseResponderRule
+        tags:
+            - phpstan.rules.rule
+    -
+        class: App\PHPStan\Rules\ApplicationDtoMustHaveDtoSuffixRule
+        tags:
+            - phpstan.rules.rule
+    -
+        class: App\PHPStan\Rules\ApplicationPortMustHaveRepositorySuffixRule
+        tags:
+            - phpstan.rules.rule
+    -
+        class: App\PHPStan\Rules\NoEnumColumnInMigrationRule
+        tags:
+            - phpstan.rules.rule

@@ -1,0 +1,10 @@
+{
+  "name": "able-t",
+  "private": true,
+  "devDependencies": {
+    "lefthook": "2.1.9"
+  },
+  "scripts": {
+    "prepare": "lefthook install"
+  }
+}

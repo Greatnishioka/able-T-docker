@@ -18,6 +18,17 @@ make ps
 
 The first startup installs PHP and Node dependencies and runs database migrations.
 
+## Git hooks
+
+Git hooks are managed once at the repository root. After cloning, install them with:
+
+```bash
+make hooks
+```
+
+The Docker development stack must be running when committing or pushing. Hooks run
+the API and web checks inside their respective containers.
+
 ## API schema
 
 After changing Laravel OpenAPI definitions, generate the frontend schema:

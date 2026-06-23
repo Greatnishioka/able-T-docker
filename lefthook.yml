@@ -1,0 +1,35 @@
+pre-commit:
+  parallel: false
+  commands:
+    api-production-dependencies:
+      glob: "apps/api/composer.json"
+      run: docker compose exec -T api php scripts/check-production-dependencies.php
+    api-pint:
+      glob: "apps/api/**/*.php"
+      run: docker compose exec -T api ./vendor/bin/pint --dirty --test
+    api-phpstan:
+      glob: "apps/api/**/*.php"
+      run: docker compose exec -T api ./vendor/bin/phpstan analyse --debug --memory-limit=1G
+    api-deptrac:
+      glob: "apps/api/**/*.{php,yaml,yml}"
+      run: docker compose exec -T api ./vendor/bin/deptrac analyse --no-progress
+    web-typecheck:
+      glob: "apps/web/**/*.{ts,tsx,js,mjs,json}"
+      run: docker compose exec -T web npm run typecheck
+    web-lint:
+      glob: "apps/web/**/*.{ts,tsx,js,mjs,json}"
+      run: docker compose exec -T web npm run lint
+
+pre-push:
+  parallel: false
+  commands:
+    api-ddd-architecture-review:
+      run: docker compose exec -T api php scripts/check-ddd-architecture-review.php --min-score=80
+    api-swagger:
+      run: docker compose exec -T api php artisan l5-swagger:generate
+    api-openapi-route-coverage:
+      run: docker compose exec -T api php scripts/check-openapi-route-coverage.php
+    api-tests:
+      run: docker compose exec -T api php artisan test
+    web-tests:
+      run: docker compose exec -T web npm run test

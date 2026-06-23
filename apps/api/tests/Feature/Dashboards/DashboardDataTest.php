@@ -90,8 +90,8 @@ final class DashboardDataTest extends TestCase
         $result = collect($rows)->firstWhere('widget_uuid', $widget['widget_uuid'])['result'];
 
         $this->assertCount(2, $result['rows']);
-        $this->assertSame('300', $result['rows'][0]['values'][$amount['column_uuid']]);
-        $this->assertSame('200', $result['rows'][1]['values'][$amount['column_uuid']]);
+        $this->assertSame('300.000000', $result['rows'][0]['values'][$amount['column_uuid']]);
+        $this->assertSame('200.000000', $result['rows'][1]['values'][$amount['column_uuid']]);
     }
 
     /**

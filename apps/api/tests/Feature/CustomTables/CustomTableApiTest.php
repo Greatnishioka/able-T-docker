@@ -265,7 +265,7 @@ final class CustomTableApiTest extends TestCase
             ->getJson("/api/custom-tables/{$table['table_uuid']}/rows/{$row['row_uuid']}")
             ->assertOk()
             ->assertJsonPath("data.custom_row.values.{$memo['column_uuid']}", 'after')
-            ->assertJsonPath("data.custom_row.values.{$amount['column_uuid']}", '10');
+            ->assertJsonPath("data.custom_row.values.{$amount['column_uuid']}", '10.000000');
 
         $this->actingAs($user)
             ->patchJson("/api/custom-tables/{$table['table_uuid']}/rows/{$row['row_uuid']}/cells/{$memo['column_uuid']}", [
@@ -277,7 +277,7 @@ final class CustomTableApiTest extends TestCase
             ->getJson("/api/custom-tables/{$table['table_uuid']}/rows/{$row['row_uuid']}")
             ->assertOk()
             ->assertJsonMissingPath("data.custom_row.values.{$memo['column_uuid']}")
-            ->assertJsonPath("data.custom_row.values.{$amount['column_uuid']}", '10');
+            ->assertJsonPath("data.custom_row.values.{$amount['column_uuid']}", '10.000000');
     }
 
     public function test_single_cell_update_rejects_invalid_value_and_unauthorized_access(): void

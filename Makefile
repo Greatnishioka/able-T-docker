@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 
-.PHONY: help up down restart logs ps api-generate test db-reset
+.PHONY: help up down restart logs ps api-generate test hooks db-reset
 
 help:
 	@printf '%s\n' 'make up            Start API, worker, web, MySQL, and Redis.'
@@ -8,6 +8,7 @@ help:
 	@printf '%s\n' 'make logs          Follow all service logs.'
 	@printf '%s\n' 'make api-generate  Generate OpenAPI and frontend TypeScript schema.'
 	@printf '%s\n' 'make test          Run backend and frontend test suites.'
+	@printf '%s\n' 'make hooks         Install repository Git hooks.'
 	@printf '%s\n' 'make db-reset      Recreate local database data.'
 
 up:
@@ -31,6 +32,9 @@ api-generate:
 test:
 	docker compose exec api php artisan test
 	docker compose exec web npm run ci
+
+hooks:
+	npm install
 
 db-reset:
 	docker compose down -v

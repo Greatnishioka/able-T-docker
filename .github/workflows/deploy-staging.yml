@@ -1,0 +1,108 @@
+name: Deploy staging
+
+on:
+  pull_request:
+    branches:
+      - release/staging
+    types:
+      - closed
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    # release/staging に main をマージしたPR以外では実行しない。
+    if: >-
+      github.event.pull_request.merged == true &&
+      github.event.pull_request.head.ref == 'main'
+    runs-on: ubuntu-24.04
+    env:
+      REGISTRY: ghcr.io
+      IMAGE_REPOSITORY: ghcr.io/${{ github.repository_owner }}/ablet
+      IMAGE_TAG: sha-${{ github.event.pull_request.merge_commit_sha }}
+      DEPLOYMENT_DIRECTORY: /opt/ablet
+    steps:
+      - name: Check out merged source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build and push API image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/api/Dockerfile.production
+          platforms: linux/arm64
+          push: true
+          tags: |
+            ${{ env.IMAGE_REPOSITORY }}-api:${{ env.IMAGE_TAG }}
+            ${{ env.IMAGE_REPOSITORY }}-api:staging
+
+      - name: Build and push web image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/web/Dockerfile.production
+          platforms: linux/arm64
+          push: true
+          build-args: |
+            NEXT_PUBLIC_API_BASE_URL=/api
+          tags: |
+            ${{ env.IMAGE_REPOSITORY }}-web:${{ env.IMAGE_TAG }}
+            ${{ env.IMAGE_REPOSITORY }}-web:staging
+
+      - name: Build and push Caddy image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/caddy/Dockerfile.production
+          platforms: linux/arm64
+          push: true
+          tags: |
+            ${{ env.IMAGE_REPOSITORY }}-caddy:${{ env.IMAGE_TAG }}
+            ${{ env.IMAGE_REPOSITORY }}-caddy:staging
+
+      - name: Publish image reference
+        run: |
+          echo "## Staging image" >> "$GITHUB_STEP_SUMMARY"
+          echo "Immutable tag: \`${IMAGE_TAG}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "Latest staging tag: \`staging\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload deployment files
+        if: vars.STAGING_DEPLOYMENT_ENABLED == 'true'
+        env:
+          STAGING_HOST: ${{ secrets.STAGING_HOST }}
+          STAGING_SSH_PRIVATE_KEY: ${{ secrets.STAGING_SSH_PRIVATE_KEY }}
+          STAGING_SSH_USER: ${{ secrets.STAGING_SSH_USER }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$STAGING_SSH_PRIVATE_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H "$STAGING_HOST" >> ~/.ssh/known_hosts
+          scp compose.production.yaml "$STAGING_SSH_USER@$STAGING_HOST:$DEPLOYMENT_DIRECTORY/"
+          scp -r deploy "$STAGING_SSH_USER@$STAGING_HOST:$DEPLOYMENT_DIRECTORY/"
+
+      - name: Deploy on staging EC2
+        if: vars.STAGING_DEPLOYMENT_ENABLED == 'true'
+        env:
+          STAGING_HOST: ${{ secrets.STAGING_HOST }}
+          STAGING_SSH_USER: ${{ secrets.STAGING_SSH_USER }}
+        run: |
+          ssh "$STAGING_SSH_USER@$STAGING_HOST" \
+            "cd '$DEPLOYMENT_DIRECTORY' && IMAGE_TAG='$IMAGE_TAG' ./deploy/deploy-staging.sh"

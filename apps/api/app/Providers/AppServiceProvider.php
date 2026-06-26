@@ -51,11 +51,11 @@ class AppServiceProvider extends ServiceProvider
     {
         Model::preventLazyLoading(config('app.env') !== 'production');
 
-        Event::listen(QueryDetected::class, static function (QueryDetected $event): void {
-            if (! app()->environment('testing')) {
-                return;
-            }
+        if (! app()->environment('testing') || ! class_exists(QueryDetected::class)) {
+            return;
+        }
 
+        Event::listen(QueryDetected::class, static function (QueryDetected $event): void {
             throw new RuntimeException('N+1 query detected: '.$event->getQueries()->toJson());
         });
     }

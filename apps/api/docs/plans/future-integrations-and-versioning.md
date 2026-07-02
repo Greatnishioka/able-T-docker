@@ -266,6 +266,8 @@ credential の登録、置換、削除には `integration.manage` を必須と�
 
 `429 Too Many Requests` は retry 対象とする。retry 後も成功しない場合は run failed として記録する。rate limit を回避するための長時間 sleep や、外部 API の制限を無視した高頻度再試行は行わない。
 
+cursor、`next_url`、Link header、body 内 cursor、GraphQL connection、独自 token などの高度な pagination と、外部 API ごとの詳細 rate limit 設定は MVP に含めない。必要になった API から、汎用 UI で無理に表現するのではなく、API アダプター方式で追加する。
+
 ### 初期画面案
 
 1. 接続作成: URL、認証方式、シークレットを設定
@@ -493,7 +495,9 @@ MVP ではリアルタイム共同編集を提供しない。ただし、将来 
 「number」の「60行目〜最後まで」が「boolean として解釈できる」ものは「boolean に変換」
 ```
 
-対象範囲は初期案として「全て」「指定行範囲」「指定列範囲」「指定セル範囲」を想定する。行範囲は表示上の行番号ではなく、適用時点の並び順に対する範囲として preview し、確定時には対象 row UUID の集合へ解決してから適用する。型解決フィルターの作成・変更・削除は table 設定変更として revision / event 対象にする。UI、API、外部連携で同じルールを適用するか、画面入力だけに限定するかは実装フェーズで最終決定する。
+対象範囲は初期案として「全て」「指定行範囲」「指定列範囲」「指定セル範囲」を想定する。行範囲は表示上の行番号ではなく、適用時点の並び順に対する範囲として preview し、確定時には対象 row UUID の集合へ解決してから適用する。型解決フィルターの作成・変更・削除は table 設定変更として revision / event 対象にする。
+
+型解決フィルターを将来導入する場合は、UI、API、外部連携のすべてに同じルールを適用する。ただし `value_type` が明示指定されている場合は、明示指定を最優先する。型解決フィルターは `value_type` 未指定時だけ適用し、保存済みセルの型を後から再判定しない。
 
 ### 将来の型縮小 migration / validation
 
@@ -585,6 +589,13 @@ apps/api/docs/spec/API/TableDrafts/openapi-contract.md
 apps/api/docs/spec/API/Integrations/openapi-contract.md
 apps/api/docs/spec/API/Backups/openapi-contract.md
 ```
+
+OpenAPI contract ファイルは、実装前に次の順で作成する。
+
+1. `TableRevisions/openapi-contract.md`
+2. `TableDrafts/openapi-contract.md`
+3. `Integrations/openapi-contract.md`
+4. `Backups/openapi-contract.md`
 
 ### 論理削除の範囲
 
@@ -748,6 +759,7 @@ integration definition は選択式で含められるようにする。ただし
 - セル保存後は「number として保存されました」のように確定した `value_type` を表示できるようにする。型変更は右クリックメニューから行い、許可型の中から `value_type` を明示指定して再保存する。
 - 型解決フィルターは MVP には含めない。将来提供する場合も任意 regex ではなく、先頭・末尾・文字数・文字種などの条件を選ぶルールビルダーとして扱う。
 - 型解決フィルターは将来機能とし、対象型、対象範囲、判定条件、変換先型を持つルールを複数設定できるようにする。競合時は Drag & Drop で並び替えた上位ルールを優先する。
+- 型解決フィルターを導入する場合は UI / API / 外部連携のすべてに同じルールを適用する。ただし `value_type` 明示指定を最優先し、フィルターは `value_type` 未指定時だけ適用する。
 - 型縮小 preview では影響セル数、自動変換セル数、`null` になるセル数、required 違反セル数、変換例を表示する。required 違反セルは手動編集で解消するまで適用不可とする。
 - Dashboard 表示用に型別集計サービスまたは集計関数を用意する。Dashboard 数値集計は number 値だけを対象にし、group by では型違いの同じ見た目の値を別グループにする。
 - Y.js などのリアルタイム共同編集は MVP に含めない。将来導入する場合は draft / 編集セッションの操作ログとして扱い、確定時は `TableMutationService` を通す。
@@ -757,6 +769,7 @@ integration definition は選択式で含められるようにする。ただし
 - API integration の初期 timeout は30秒、retry は最大2回、retry 対象は connection error / timeout / 429 / 500 / 502 / 503 / 504 とする。scheduler timezone は `Asia/Tokyo`、前回 run が実行中なら scheduled run は skip として記録する。
 - API integration の credential 実値は再表示不可とし、更新は置換として扱う。削除しても integration 定義は残す。credential 不足で定期実行が5回連続失敗した場合は schedule を自動停止する。
 - API integration の pagination は初期は「なし」または page number 方式だけを扱う。max pages は20、max records は2,000 rows とし、cursor / next_url / Link header は後続フェーズにする。
+- API integration の高度な pagination と外部 API ごとの詳細 rate limit は MVP 外とし、必要になった API から API アダプター方式で追加する。
 - 同じ API integration の run は並列実行しない。scheduled run 中の手動実行は `409 Conflict`、手動 run または scheduled run 中に来た scheduled run は skip として記録する。
 - owner / maintainer / editor / viewer は permission の束として扱う。owner / maintainer は `table.merge` と `integration.manage` を持ち、editor は `table.write` と `integration.run` まで、viewer は読み取りのみとする。
 - 新規 versioning / draft / integration API の response body は、top-level に `status`、`message`、`data` を必ず含める。top-level `error` は使わない。既存 API は段階的に統一する。
@@ -768,10 +781,10 @@ integration definition は選択式で含められるようにする。ただし
 - `.abletbackup` は秘匿形式ではない。初期段階ではアプリ独自の持ち出しファイル暗号化は行わず、保存先の S3 SSE / IAM / signed URL と SHA-256 checksum で保護する。
 - Browser Automation の callback は短命・単回利用 token で認証する。artifact は private storage に保存し、初期は failure screenshot のみ 7 日保持、trace / video は保存しない。artifact 閲覧は `integration.view`、削除は `integration.manage` とする。
 - Browser Automation の対象サイト登録、利用許諾確認、想定件数設定は初期段階では管理者のみが行う。一般ユーザーによる任意サイト登録と定期実行は許可しない。
-- endpoint 詳細は計画書から分離し、TableRevisions / TableDrafts / Integrations / Backups の OpenAPI contract 用 spec ファイルで定義する。
+- endpoint 詳細は計画書から分離し、TableRevisions / TableDrafts / Integrations / Backups の OpenAPI contract 用 spec ファイルで定義する。作成順は TableRevisions、TableDrafts、Integrations、Backups とする。
 
-## 後回しにする事項
+## 後続フェーズ / 別ファイルで扱う事項
 
-- API integration の cursor / next_url / Link header pagination、外部 API ごとの詳細 rate limit 設定。
-- 型解決フィルターを UI / API / 外部連携のどこまで適用するかの最終決定。
-- 各 OpenAPI contract ファイルの具体的な endpoint request / response / HTTP status / error code。
+- API integration の cursor / next_url / Link header pagination、外部 API ごとの詳細 rate limit 設定は MVP 外とし、必要になった API から API アダプター方式で追加する。
+- 型解決フィルターは MVP 外とする。導入時は UI / API / 外部連携すべてに同じルールを適用し、`value_type` 明示指定を最優先する。
+- 各 OpenAPI contract ファイルの具体的な endpoint request / response / HTTP status / error code は別ファイルで定義する。

@@ -527,6 +527,7 @@
                 <button id="openColumnsManageButton" class="secondary">項目管理</button>
                 <button id="openRecordModalButton">レコード追加</button>
                 <button id="openMembersButton" class="secondary">共有</button>
+                <button id="openBrowserAutomationDemoButton" class="secondary">ブラウザ自動化デモ</button>
                 <button id="deleteTableButton" class="danger">削除</button>
             </div>
         </div>
@@ -562,6 +563,7 @@
                 </table>
             </div>
         </section>
+
     </main>
 </div>
 
@@ -1518,6 +1520,10 @@
             notify('共有を解除しました。');
         });
     }
+
+    $('openBrowserAutomationDemoButton').addEventListener('click', () => {
+        window.location.href = '/demo/browser-automation';
+    });
 
     (async function boot() {
         $('optionsLabel').classList.add('hidden');

@@ -11,5 +11,6 @@ if (config('app.env') !== 'production') {
     Route::prefix('demo')->group(function (): void {
         Route::get('/', fn () => view('demo'));        // /demo … エディタ
         Route::get('/table', fn () => view('tables')); // /demo/table … テーブル一覧
+        Route::get('/browser-automation', fn () => view('demo.browser-automation'));
     });
 }

@@ -49,3 +49,12 @@ make test
 make db-reset
 make down
 ```
+
+## Staging deployment
+
+The EC2 staging setup uses production Docker images built for ARM64 by GitHub
+Actions. The workflow runs only when a pull request from `main` is merged into
+`release/staging`.
+
+See [EC2 staging deployment](docs/deployment/ec2-staging.md) for the EC2,
+GitHub Secrets, initial deployment, rollback, and backup setup.

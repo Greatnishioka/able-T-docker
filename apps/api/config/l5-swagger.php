@@ -1,8 +1,5 @@
 <?php
 
-use L5Swagger\Generator;
-use OpenApi\scan;
-
 return [
     'default' => 'default',
     'documentations' => [
@@ -166,7 +163,9 @@ return [
              * Allows to generate specs either for OpenAPI 3.0.0 or OpenAPI 3.1.0.
              * By default the spec will be in version 3.0.0
              */
-            'open_api_spec_version' => env('L5_SWAGGER_OPEN_API_SPEC_VERSION', Generator::OPEN_API_DEFAULT_SPEC_VERSION),
+            // L5 Swagger は development dependency のため、production image には含めない。
+            // dev dependency がない状態でもLaravelが全configを読み込めるようscalarで指定する。
+            'open_api_spec_version' => env('L5_SWAGGER_OPEN_API_SPEC_VERSION', '3.0.0'),
         ],
 
         /*

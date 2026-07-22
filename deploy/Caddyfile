@@ -1,0 +1,14 @@
+{$DOMAIN} {
+    encode zstd gzip
+
+    @api path /api/*
+    handle @api {
+        root * /var/www/html/public
+        php_fastcgi api:9000
+        file_server
+    }
+
+    handle {
+        reverse_proxy web:3000
+    }
+}
